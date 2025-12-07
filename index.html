@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rizzler – English Edition</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Effects -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --pink: #ff6bb5;
+            --hotpink: #ff4d94;
+            --light: #fff5f9;
+            --glow: rgba(255, 107, 181, 0.45);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fff0f5, #ffe4f0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* PREMIUM LOADING */
+        #loading {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #fff0f5, #ffe4f0);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: all 1s ease-out;
+            padding: 20px;
+        }
+
+        #loading.fade-out {
+            opacity: 0;
+            transform: translateY(-100vh);
+        }
+
+        .logo-loading {
+            font-size: clamp(3rem, 8vw, 5rem);
+            animation: heartbeat 1.6s ease infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes heartbeat {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .loading-text {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: 800;
+            color: var(--hotpink);
+            letter-spacing: 3px;
+        }
+
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 6px solid #ffe0f0;
+            border-top-color: var(--hotpink);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+            margin: 25px 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* BACKGROUND HEARTS */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+
+        /* MAIN CARD – 3D MAGIC */
+        .app-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(22px);
+            border-radius: clamp(20px, 5vw, 34px);
+            padding: clamp(30px, 8vw, 55px) clamp(20px, 6vw, 35px);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 
+                0 30px 80px rgba(255, 107, 181, 0.3),
+                0 0 0 1px rgba(255, 107, 181, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            z-index: 10;
+            transform: perspective(1200px) rotateX(10deg);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+        }
+
+        .app-container.show {
+            opacity: 1;
+            transform: perspective(1200px) rotateX(0) translateY(0);
+        }
+
+        @media (hover: hover) {
+            .app-container:hover {
+                transform: perspective(1200px) rotateX(4deg) translateY(-15px);
+                box-shadow: 0 50px 100px rgba(255, 107, 181, 0.4);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 3.6rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff4d94, #ff9ac8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3.5vw, 1.4rem);
+            color: #ff6bb5;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, var(--hotpink), #ff8ac8);
+            color: white;
+            border: none;
+            padding: clamp(16px, 4vw, 22px) clamp(30px, 6vw, 50px);
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 18px 40px var(--glow);
+            transition: all 0.4s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.7s;
+        }
+
+        .generate-btn:hover::before { left: 100%; }
+        .generate-btn:active {
+            transform: translateY(-4px);
+        }
+
+        @media (hover: hover) {
+            .generate-btn:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 30px 60px var(--glow);
+            }
+        }
+
+        .generate-btn i { 
+            margin-right: clamp(8px, 2vw, 15px);
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+        }
+
+        /* RIZZ CARD */
+        .card {
+            background: white;
+            border-radius: clamp(20px, 5vw, 30px);
+            padding: clamp(25px, 6vw, 40px);
+            margin: clamp(20px, 5vw, 35px) 0;
+            box-shadow: 0 25px 60px rgba(255, 107, 181, 0.3);
+            border: 2px solid rgba(255, 107, 181, 0.15);
+            opacity: 0;
+            transform: translateY(50px) scale(0.92);
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .meme-img {
+            width: clamp(140px, 40vw, 220px);
+            height: clamp(140px, 40vw, 220px);
+            border-radius: 50%;
+            object-fit: cover;
+            border: clamp(8px, 2vw, 12px) solid var(--pink);
+            box-shadow: 0 25px 50px rgba(255, 107, 181, 0.5);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .line {
+            font-size: clamp(1.2rem, 4vw, 1.7rem);
+            color: #c2185b;
+            font-weight: 700;
+            line-height: 1.7;
+            margin: clamp(15px, 4vw, 30px) 0;
+            min-height: clamp(80px, 20vw, 120px);
+            padding: 0 clamp(10px, 3vw, 20px);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .actions {
+            display: flex;
+            gap: clamp(12px, 3vw, 20px);
+            justify-content: center;
+            margin-top: clamp(15px, 4vw, 25px);
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: clamp(12px, 3vw, 18px) clamp(20px, 4vw, 32px);
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 1;
+            min-width: 130px;
+            max-width: 200px;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            white-space: nowrap;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #a8e6cf, #64b5f6);
+            color: #0d47a1;
+        }
+
+        .share-btn {
+            background: linear-gradient(135deg, #ff9ac8, #ff6bb5);
+            color: white;
+        }
+
+        .action-btn:active {
+            transform: scale(0.96);
+        }
+
+        @media (hover: hover) {
+            .action-btn:hover {
+                transform: translateY(-8px) scale(1.08);
+                box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            }
+        }
+
+        .action-btn i { 
+            margin-right: clamp(6px, 1.5vw, 10px);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+
+        /* TABLET & MOBILE OPTIMIZATIONS */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .app-container {
+                transform: perspective(800px) rotateX(5deg);
+            }
+
+            .app-container.show {
+                transform: perspective(800px) rotateX(0) translateY(0);
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .action-btn {
+                width: 100%;
+                max-width: none;
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .app-container {
+                border-radius: 20px;
+                padding: 25px 15px;
+            }
+
+            .card {
+                padding: 20px 15px;
+            }
+
+            .line {
+                min-height: 70px;
+                font-size: 1.2rem;
+            }
+
+            #particles-js {
+                opacity: 0.3;
+            }
+
+            .actions {
+                gap: 10px;
+            }
+
+            .action-btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+
+            .action-btn i {
+                margin-right: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading">
+        <div class="logo-loading">Heart</div>
+        <div class="loading-text">RIZZLER</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div id="particles-js"></div>
+
+    <!-- MAIN APP -->
+    <div class="app-container" id="app">
+        <h1>Rizzler</h1>
+        <p class="subtitle">Your Daily Dose of Smooth Lines</p>
+
+        <button class="generate-btn" onclick="generateLine()">
+            <i class="fas fa-magic"></i> Generate Rizz
+        </button>
+
+        <div class="card" id="card">
+            <img src="Screenshot_20251119-101853.Instagram.png" alt="Rizz Master" class="meme-img">
+            <p id="line" class="line">Hit the button and watch the magic happen...</p>
+
+            <div class="actions" id="actions">
+                <button class="action-btn download-btn" onclick="downloadCard()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+                <button class="action-btn share-btn" onclick="shareCard()">
+                    <i class="fas fa-share-alt"></i> Share
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        // Loading → App reveal
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('fade-out');
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('app').classList.add('show');
+                initParticles();
+            }, 1000);
+        }, 3200);
+
+        function initParticles() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 70 },
+                    color: { value: ['#ff6bb5', '#ff9ac8', '#ffb3d1'] },
+                    shape: { type: 'heart' },
+                    opacity: { value: 0.7, random: true },
+                    size: { value: 35, random: true },
+                    move: { enable: true, speed: 2.5 }
+                },
+                interactivity: {
+                    events: { onhover: { enable: true, mode: 'repulse' } }
+                }
+            });
+        }
+
+        // 40 FIRE English Rizz Lines
+        const lines = [
+            "Are you French? Because Eiffel for you.",
+            "Do you have a map? I keep getting lost in your eyes.",
+            "Are you a magician? Everyone else disappears when you’re around.",
+            "Is your name Wi-Fi? Because I’m feeling a connection.",
+            "You must be tired — you’ve been running through my mind all day.",
+            "Are you a parking ticket? Because you’ve got FINE written all over you.",
+            "If you were a vegetable, you’d be a cute-cumber.",
+            "Do you believe in love at first sight, or should I walk by again?",
+            "Your hand looks heavy — can I hold it for you?",
+            "Are you a loan? Because you’ve got my interest.",
+            "If beauty were time, you’d be eternity.",
+            "You’re so sweet, you’re giving me a toothache.",
+            "Are you Australian? Because you meet all my koala-fications.",
+            "I’m not flirting. I’m just being extra nice to someone extra attractive.",
+            "Do you have a Band-Aid? I scraped my knee falling for you.",
+            "You must be a shooter, because you just shot me right in the heart.",
+            "Is your name Google? Because you have everything I’ve been searching for.",
+            "I was feeling a little off today, but you turned me on.",
+            "Are you a camera? Every time I look at you, I smile.",
+            "If I could rearrange the alphabet, I’d put U and I together.",
+            "You’re the reason Santa even has a naughty list.",
+            "Are you a time traveler? Because I see you in my future.",
+            "I’m no mathematician, but I’m pretty good with numbers. Tell you what, give me yours and watch what I can do with it.",
+            "You must be jelly, cause jam don’t shake like that.",
+            "Is it hot in here? Or is it just you?",
+            "I must be a snowflake, because I’ve fallen for you.",
+            "Are you a beaver? Because daaaaamn.",
+            "You look familiar… Did we have class together? I could’ve sworn we had chemistry.",
+            "Do you have a pencil? Cause I want to erase your past and write our future.",
+            "Are you a 90-degree angle? Because this feels just right.",
+            "You’re like my asthma — you take my breath away.",
+            "I’m not saying you’re the reason I came here tonight… but you definitely are.",
+            "Are you a volcano? Because I lava you.",
+            "You must be made of copper and tellurium… because you’re Cu-Te.",
+            "Is your dad an artist? Because you’re a masterpiece.",
+            "I’m writing a term paper on the finer things in life, and I was wondering if I could interview you.",
+            "Are you a fruit? Because honeydew you know how fine you look right now?",
+            "You’re the human version of a 3AM text I actually wanna reply to.",
+            "If you were a Transformer, you’d be Optimus Fine.",
+            "This might sound cheesy, but I think you’re really grate."
+        ];
+
+        function generateLine() {
+            const r = Math.floor(Math.random() * lines.length);
+            document.getElementById('line').textContent = lines[r];
+
+            const card = document.getElementById('card');
+            card.classList.remove('visible');
+            setTimeout(() => card.classList.add('visible'), 100);
+
+            document.getElementById('actions').style.display = 'flex';
+
+            confetti({
+                particleCount: 220,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#ff6bb5', '#ff9ac8', '#ffb3d1', '#fff']
+            });
+        }
+
+        // 100% WORKING DOWNLOAD
+        function downloadCard() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.src = document.querySelector('.meme-img').src;
+
+            img.onload = () => {
+                canvas.width = 460;
+                canvas.height = 680;
+
+                // Background
+                const grad = ctx.createLinearGradient(0,0,0,canvas.height);
+                grad.addColorStop(0, '#fff5f9');
+                grad.addColorStop(1, '#ffe4f0');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+
+                // Image
+                ctx.drawImage(img, 140, 70, 180, 180);
+
+                // Text
+                ctx.font = 'bold 32px Poppins';
+                ctx.fillStyle = '#c2185b';
+                ctx.textAlign = 'center';
+                wrapText(ctx, document.getElementById('line').textContent, 400, canvas.width/2, 340, 46);
+
+                // Footer
+                ctx.font = 'bold 24px Poppins';
+                ctx.fillStyle = '#ff6bb5';
+                ctx.fillText('— Rizzler 2025', canvas.width/2, 640);
+
+                // Download
+                const a = document.createElement('a');
+                a.download = 'rizzler-english.png';
+                a.href = canvas.toDataURL();
+                a.click();
+
+                confetti({ particleCount: 180, spread: 90 });
+            };
+        }
+
+        function wrapText(ctx, text, maxWidth, x, y, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            for(let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line, x, y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, y);
+        }
+
+        function shareCard() {
+            downloadCard();
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Rizzler',
+                    text: document.getElementById('line').textContent,
+                    url: canvas.toDataURL()
+                })
+                .then(() => { console.log('Successfully shared'); })
+                .catch((error) => { console.error('Error sharing:', error); });
+            } else {
+                alert('Sharing not supported, card downloaded instead.');
+            }
+        }
+    </script>
+</body>
+</html>
